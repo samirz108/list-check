@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1220">
+<title>List Check</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#263750;--muted:#91a1b8;--text:#edf4ff;--green:#22c55e;--red:#ef4444;--blue:#3b82f6}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#14233a 0%,var(--bg) 55%);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text);min-height:100vh}
+.wrap{max-width:1180px;margin:auto;padding:34px 22px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#34d399,#0ea5e9);display:grid;place-items:center;color:#06131b;font-size:24px;font-weight:900;box-shadow:0 8px 30px #0ea5e933}
+h1{font-size:27px;letter-spacing:-.8px;margin:0}.sub{font-size:13px;color:var(--muted);margin-top:3px}.save{font-size:12px;color:#8fa2bc}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.stat,.toolbar,.legend,.gridbox{background:#111c2eeb;border:1px solid var(--line);border-radius:16px}
+.stat{padding:15px 17px}.stat-label{font-size:12px;color:var(--muted);margin-bottom:7px}.stat-num{font-size:25px;font-weight:750;letter-spacing:-.6px}.stat small{font-size:12px;color:var(--muted);font-weight:500}
+.stat.green .stat-num{color:var(--green)}.stat.red .stat-num{color:var(--red)}.stat.blue .stat-num{color:#60a5fa}
+.toolbar{padding:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.search{flex:1;min-width:180px;position:relative}.search input{width:100%;background:#0b1424;border:1px solid var(--line);border-radius:10px;padding:11px 13px;color:var(--text);font:inherit;outline:none}.search input:focus{border-color:#60a5fa}
+select,.reset{background:#0b1424;border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--text);font:inherit}.reset{cursor:pointer;color:#fca5a5}.reset:hover{background:#321b25}
+.legend{display:flex;gap:18px;flex-wrap:wrap;padding:12px 15px;margin-bottom:14px;font-size:12px;color:#c3d0e2}.key{display:flex;align-items:center;gap:7px}.dot{width:9px;height:9px;border-radius:50%}.dot.gray{background:#64748b}.dot.green{background:var(--green)}.dot.red{background:var(--red)}.dot.blue{background:var(--blue)}
+.gridbox{padding:17px}.gridhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.gridhead strong{font-size:14px}.gridhead span{font-size:12px;color:var(--muted)}
+.numbers{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}.num{border:1px solid #31435d;background:#1a2940;color:#cbd5e1;border-radius:9px;min-height:42px;font-size:13px;font-weight:650;cursor:pointer;transition:transform .12s,border-color .12s,background .12s}
+.num:hover{transform:translateY(-2px);border-color:#91a8c7}.num.done{background:#123c2b;border-color:#16834a;color:#86efac}.num.problem{background:#451d27;border-color:#a83242;color:#fda4af}.num.other{background:#172f56;border-color:#2563a8;color:#93c5fd}
+.empty{padding:35px;text-align:center;color:var(--muted);grid-column:1/-1}
+.footer{margin-top:14px;color:#71839c;font-size:11px;text-align:center}
+@media(max-width:700px){.wrap{padding:22px 14px 40px}.stats{grid-template-columns:repeat(2,1fr)}.numbers{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.num{min-height:44px}.save{display:none}}
+@media(min-width:701px) and (max-width:950px){.numbers{grid-template-columns:repeat(8,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div class="brand"><div class="logo">✓</div><div><h1>List Check</h1><div class="sub">Track every number from 0 to 1000</div></div></div>
+    <div class="save" id="saveStatus">Saved on this device</div>
+  </header>
+  <section class="stats" aria-label="Progress summary">
+    <div class="stat"><div class="stat-label">Total numbers</div><div class="stat-num">1,001 <small>items</small></div></div>
+    <div class="stat green"><div class="stat-label">Done by me</div><div class="stat-num" id="mineCount">0</div></div>
+    <div class="stat red"><div class="stat-label">Problem</div><div class="stat-num" id="problemCount">0</div></div>
+    <div class="stat blue"><div class="stat-label">Done by someone else</div><div class="stat-num" id="otherCount">0</div></div>
+  </section>
+  <section class="toolbar">
+    <div class="search"><input id="search" type="search" placeholder="Search a number (e.g. 248)" aria-label="Search numbers"></div>
+    <select id="filter" aria-label="Filter numbers">
+      <option value="all">Show all numbers</option><option value="unchecked">Unchecked</option><option value="done">Done by me</option><option value="problem">Problem</option><option value="other">Done by someone else</option>
+    </select>
+    <button class="reset" id="reset">Reset all</button>
+  </section>
+  <section class="legend">
+    <div class="key"><span class="dot gray"></span> Unchecked</div>
+    <div class="key"><span class="dot green"></span> Done by me</div>
+    <div class="key"><span class="dot red"></span> Problem</div>
+    <div class="key"><span class="dot blue"></span> Done by someone else</div>
+    <span>Click a number to change its status</span>
+  </section>
+  <section class="gridbox">
+    <div class="gridhead"><strong>Number list</strong><span id="shown">Showing 0–1000</span></div>
+    <div class="numbers" id="numbers"></div>
+  </section>
+  <div class="footer">Your progress is saved automatically in this browser on this device.</div>
+</main>
+<script>
+const KEY='list-check-status-v1';
+let statuses={};
+try{statuses=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){statuses={}}
+const labels=['unchecked','done','problem','other'];
+const grid=document.getElementById('numbers');
+const search=document.getElementById('search');
+const filter=document.getElementById('filter');
+function save(){localStorage.setItem(KEY,JSON.stringify(statuses));document.getElementById('saveStatus').textContent='Saved just now';}
+function counts(){
+ const c={done:0,problem:0,other:0};
+ Object.values(statuses).forEach(s=>{if(c[s]!==undefined)c[s]++});
+ document.getElementById('mineCount').textContent=c.done;
+ document.getElementById('problemCount').textContent=c.problem;
+ document.getElementById('otherCount').textContent=c.other;
+}
+function render(){
+ const q=search.value.trim();
+ const f=filter.value;
+ const frag=document.createDocumentFragment();
+ let shown=0;
+ for(let n=0;n<=1000;n++){
+   const s=statuses[n]||'unchecked';
+   if(q && !String(n).includes(q))continue;
+   if(f!=='all' && s!==f)continue;
+   const b=document.createElement('button');
+   b.className='num'+(s==='unchecked'?'':' '+s);
+   b.textContent=n;
+   b.type='button';
+   b.title=`${n} — ${s==='done'?'Done by me':s==='problem'?'Problem':s==='other'?'Done by someone else':'Unchecked'}`;
+   b.setAttribute('aria-label',b.title);
+   b.addEventListener('click',()=>{
+     const current=statuses[n]||'unchecked';
+     const next=labels[(labels.indexOf(current)+1)%labels.length];
+     if(next==='unchecked')delete statuses[n];else statuses[n]=next;
+     save();counts();render();
+   });
+   frag.appendChild(b);shown++;
+ }
+ grid.replaceChildren(frag);
+ document.getElementById('shown').textContent=q||f!=='all'?`Showing ${shown} matching number${shown===1?'':'s'}`:'Showing 0–1000';
+ if(!shown){const e=document.createElement('div');e.className='empty';e.textContent='No numbers match your search or filter.';grid.appendChild(e)}
+}
+search.addEventListener('input',render);filter.addEventListener('change',render);
+document.getElementById('reset').addEventListener('click',()=>{
+ if(confirm('Reset all 1,001 numbers to unchecked? This cannot be undone.')){
+   statuses={};save();counts();render();
+ }
+});
+counts();render();
+</script>
+</body>
+</html>
